@@ -14,6 +14,17 @@ Fixes built into v2 from Samuel's review of the prototype:
 - The founder photo loads from `assets/founder.jpg`.
 - **Dark mode**: a toggle button in the header, saved in `localStorage`, and the system `prefers-color-scheme` is respected on a first visit. The white logo is used on dark backgrounds, the blue logo on light ones.
 
+## Faithful rebuild (2026-12-08) — code matches the prototype design exactly
+
+Samuel compared the live v2 code against the approved prototype and found it different, so the code was rebuilt section by section from his seven prototype screenshots (dark mode, mobile):
+
+- **Hero**: full-width blue "Try Zerøbyte Business →" button and ghost "Our products" button, glass launch card with big **19 / Dec 2026**, and the "Where we build — Business ✦ Education ✦ AI" ticker strip.
+- **Carousel slides**: counter ("01 / 06"), gold **Launching soon** pill, big serif name, short description, then the designed panel (green for Oga Landlord, violet for Gradeva) — body first, media second on mobile. Controls: prev far left, dots centred, round pause button and next far right. Theme toggle shows the sun in dark mode, the moon in light mode.
+- **Services**: glass service cards plus the big navy **client-work card** — "The Caritas University clearance system", italic "Built by Sephry Tech, for a university community.", faint flowing-S watermark.
+- **About**: glass brand cards with kickers ("You are here", "An ADITH brand") and footer lines; team cards with Samuel's photo and blue-gradient initial circles (OF, NM) for the co-founders.
+- **Contact**: "Or reach us here —" with **big glass cards** (blue-gradient icon square, small-caps label, value, arrow) — not pill buttons.
+- **Footer**: big SEPHRY wordmark, "Tech Corp" letterspaced, tagline, **Explore** and **Connect** columns, copyright line, faint S watermark.
+
 ## What is in here
 
 - `index.html` — the whole site: hero, products showcase (with a detailed "Inside Zerøbyte" feature list), services, about ADITH, the founders, about the founder, contact and footer. Title, description, canonical, Open Graph / Twitter tags and JSON-LD (Organization + WebSite) are all in place for search engines.

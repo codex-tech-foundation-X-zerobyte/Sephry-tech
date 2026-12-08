@@ -113,7 +113,8 @@
     function setPlaying(value) {
       playing = value;
       if (pauseBtn) {
-        pauseBtn.textContent = playing ? 'Pause' : 'Play';
+        // Round icon button, as in the design: pause bars / play triangle.
+        pauseBtn.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
         pauseBtn.setAttribute('aria-label', playing ? 'Pause autoplay' : 'Play autoplay');
       }
       if (playing) { start(); } else { stop(); }
