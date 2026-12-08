@@ -1,6 +1,39 @@
-/* Sephry Tech Corp — mobile nav, product carousel, contact form. Plain JS, no dependencies. */
+/* Sephry Tech Corp v2 — dark mode, mobile nav, product carousel, contact form.
+   Plain JS, no dependencies. */
 (function () {
   'use strict';
+
+  /* ---------- Dark mode ---------- */
+  var themeToggle = document.getElementById('themeToggle');
+  var root = document.documentElement;
+
+  function currentTheme() {
+    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    if (themeToggle) {
+      var dark = theme === 'dark';
+      themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+  }
+
+  if (themeToggle) {
+    // Sync the button with the theme the inline head script already applied.
+    applyTheme(currentTheme());
+    themeToggle.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('sephry-theme', next); } catch (e) { /* storage unavailable */ }
+      applyTheme(next);
+    });
+  }
 
   /* ---------- Mobile nav ---------- */
   var menuToggle = document.getElementById('menuToggle');
@@ -34,6 +67,10 @@
     var timer = null;
     var playing = true;
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Only pause on hover when the device actually has a hover-capable pointer.
+    // On touch screens a tap fires mouseenter without a matching mouseleave,
+    // which used to leave autoplay stopped forever.
+    var canHover = window.matchMedia('(hover: hover)').matches;
     var AUTOPLAY_MS = 6000;
 
     // Build dots
@@ -88,9 +125,12 @@
       pauseBtn.addEventListener('click', function () { setPlaying(!playing); });
     }
 
-    // Pause while the pointer is over the carousel, or focus is inside it.
-    carousel.addEventListener('mouseenter', stop);
-    carousel.addEventListener('mouseleave', function () { if (playing) start(); });
+    // Pause while the pointer hovers the carousel (mouse devices only),
+    // or while focus is inside it.
+    if (canHover) {
+      carousel.addEventListener('mouseenter', stop);
+      carousel.addEventListener('mouseleave', function () { if (playing) start(); });
+    }
     carousel.addEventListener('focusin', stop);
     carousel.addEventListener('focusout', function () { if (playing) start(); });
 
@@ -114,6 +154,11 @@
       }
       touchX = null;
     }, { passive: true });
+
+    // Restart autoplay if the page was hidden and comes back.
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && playing) start();
+    });
 
     render();
     start();
