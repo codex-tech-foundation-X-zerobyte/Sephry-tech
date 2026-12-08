@@ -345,6 +345,9 @@ p { margin: 0 0 1em; }
 }
 .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
 
+/* Smaller pill button, for the contact and footer link rows. */
+.btn--sm { padding: 0.6rem 1.1rem; font-size: 0.92rem; }
+
 .hero-note { color: var(--muted); font-size: 0.95rem; margin: 0; }
 .hero-note strong { color: var(--navy); }
 
@@ -717,7 +720,14 @@ p { margin: 0 0 1em; }
   align-items: start;
 }
 
-.contact-lines { color: var(--muted); line-height: 2; }
+/* Contact links are pill buttons, in a wrapping row. */
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+.contact-links .btn { text-align: center; overflow-wrap: anywhere; }
 
 .contact-form {
   background: var(--card);
@@ -761,17 +771,44 @@ p { margin: 0 0 1em; }
 .footer-inner {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  align-items: flex-start;
+  gap: 1.75rem;
 }
 
+/* One row on desktop: logo left, nav centre, contact buttons right. */
+.footer-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+}
+
+.brand--footer { justify-self: start; }
 .brand--footer .brand-label { color: #fff; }
 
-.footer-nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.footer-nav { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
 .footer-nav a { color: #cbd5e1; font-size: 0.95rem; }
 .footer-nav a:hover { color: #fff; text-decoration: none; }
 
-.footer-copy { margin: 0; font-size: 0.9rem; color: #94a3b8; }
+.footer-links { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Contact buttons on the navy footer: translucent white pills. */
+.footer-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  box-shadow: none;
+}
+.footer-btn:hover { background: rgba(255, 255, 255, 0.16); border-color: #fff; color: #fff; }
+
+.footer-copy {
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.9rem;
+  color: #94a3b8;
+  text-align: center;
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
@@ -819,9 +856,33 @@ p { margin: 0 0 1em; }
     padding: 0.75rem 1.15rem;
   }
 
-  .slide-body { padding: 1.75rem 1.5rem; }
-  .slide-features { padding: 1.25rem 1.5rem 1.5rem; }
-  .feature-list { grid-template-columns: 1fr; }
+  /* Compact carousel slide on phones: the Zerøbyte slide was over 1000px
+     tall (taller than one phone screen). Screenshot capped, body tightened,
+     feature list in a compact two-column grid. */
+  .slide-media--shot img { max-height: 200px; }
+  .slide-body { padding: 1.15rem 1.25rem 1rem; }
+  .slide-body h3 { margin-bottom: 0.35em; }
+  .slide-body p { font-size: 0.95rem; margin-bottom: 0.7em; }
+  .slide-body .status { margin-bottom: 0.7rem; }
+  .slide-features { padding: 0.9rem 1.25rem 1.1rem; }
+  .slide-features h4 { margin-bottom: 0.6rem; }
+  .feature-list { grid-template-columns: 1fr 1fr; gap: 0.4rem 0.9rem; }
+  .feature-list li {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    padding-left: 1.05rem;
+  }
+  .feature-list li::before {
+    width: 0.45rem;
+    height: 0.45rem;
+    top: 0.45em;
+    box-shadow: 0 0 0 2px var(--blue-soft);
+  }
+
+  /* Footer stacks and centres on phones. */
+  .footer-top { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.25rem; }
+  .brand--footer { justify-self: center; }
+  .footer-links { justify-content: center; }
 
   /* Arrows stay at the far ends, smaller, on their own row edges. */
   .carousel-main { gap: 0.5rem; }
