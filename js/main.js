@@ -39,23 +39,26 @@
   var menuToggle = document.getElementById('menuToggle');
   var siteNav = document.getElementById('siteNav');
 
+  function setMenu(open) {
+    siteNav.classList.toggle('open', open);
+    menuToggle.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+
   if (menuToggle && siteNav) {
     menuToggle.addEventListener('click', function () {
-      var open = siteNav.classList.toggle('open');
-      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      setMenu(!siteNav.classList.contains('open'));
     });
     siteNav.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') {
-        siteNav.classList.remove('open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-      }
+      if (e.target.tagName === 'A') setMenu(false);
     });
   }
 
   /* ---------- Product carousel ---------- */
   var carousel = document.getElementById('productCarousel');
   if (carousel) {
+    var viewport = document.getElementById('carouselViewport');
     var track = document.getElementById('carouselTrack');
     var slides = track.children;
     var total = slides.length;
@@ -63,15 +66,14 @@
     var prevBtn = document.getElementById('carouselPrev');
     var nextBtn = document.getElementById('carouselNext');
     var pauseBtn = document.getElementById('carouselPause');
+    var counter = document.getElementById('carouselCounter');
+    var progressFill = document.getElementById('carouselProgressFill');
     var index = 0;
     var timer = null;
     var playing = true;
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Only pause on hover when the device actually has a hover-capable pointer.
-    // On touch screens a tap fires mouseenter without a matching mouseleave,
-    // which used to leave autoplay stopped forever.
-    var canHover = window.matchMedia('(hover: hover)').matches;
-    var AUTOPLAY_MS = 6000;
+    var AUTOPLAY_MS = 5600;
+    var SWIPE_PX = 44;
 
     // Build dots
     var dots = [];
@@ -88,12 +90,22 @@
       dots.push(dot);
     }
 
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function fitHeight() {
+      // The viewport animates its height to the active slide.
+      viewport.style.height = slides[index].offsetHeight + 'px';
+    }
+
     function render() {
       track.style.transform = 'translateX(-' + index * 100 + '%)';
       for (var j = 0; j < total; j++) {
         dots[j].setAttribute('aria-selected', j === index ? 'true' : 'false');
         slides[j].setAttribute('aria-hidden', j === index ? 'false' : 'true');
       }
+      if (counter) counter.textContent = pad(index + 1) + ' / ' + pad(total);
+      if (progressFill) progressFill.style.width = ((index + 1) / total * 100) + '%';
+      fitHeight();
     }
 
     function goTo(n) {
@@ -126,14 +138,8 @@
       pauseBtn.addEventListener('click', function () { setPlaying(!playing); });
     }
 
-    // Pause while the pointer hovers the carousel (mouse devices only),
-    // or while focus is inside it.
-    if (canHover) {
-      carousel.addEventListener('mouseenter', stop);
-      carousel.addEventListener('mouseleave', function () { if (playing) start(); });
-    }
-    carousel.addEventListener('focusin', stop);
-    carousel.addEventListener('focusout', function () { if (playing) start(); });
+    // NOTE: only the pause button (or prefers-reduced-motion) stops autoplay.
+    // A tap, hover or focus must NOT stall it.
 
     // Keyboard navigation.
     carousel.addEventListener('keydown', function (e) {
@@ -149,23 +155,27 @@
     track.addEventListener('touchend', function (e) {
       if (touchX === null) return;
       var dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 40) {
+      if (Math.abs(dx) > SWIPE_PX) {
         goTo(index + (dx < 0 ? 1 : -1));
         restart();
       }
       touchX = null;
     }, { passive: true });
 
-    // Restart autoplay if the page was hidden and comes back.
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && playing) start();
-    });
+    // Re-fit the viewport when the layout changes or assets arrive.
+    window.addEventListener('resize', fitHeight);
+    window.addEventListener('load', fitHeight);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { fitHeight(); });
+    }
 
     render();
     start();
   }
 
-  /* ---------- Contact form: build a mailto link ---------- */
+  /* ---------- Contact form: build a mailto link ----------
+     The form sends to codextech71@gmail.com (Samuel's decision);
+     the displayed address on the page stays okpalachimaobi55@gmail.com. */
   var form = document.getElementById('contactForm');
   if (form) {
     form.addEventListener('submit', function (e) {
